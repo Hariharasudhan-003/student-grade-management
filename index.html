@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Grade &amp; Record Management System | Hariharasudhan</title>
+    <meta
+      name="description"
+      content="Interactive Student Grade & Record Management System web app built by Hariharasudhan — manage student records, compute 10-point GPA, letter grades, distinction badges, and import/export JSON data."
+    />
+
+    <!-- Google Fonts: Outfit & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+          <div>
+            <div class="brand-title">
+              GradeManager<span class="accent">.py</span>
+            </div>
+            <div class="brand-sub">Student Grade &amp; Record Management System</div>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="btn-load-sample"
+            title="Load sample student records"
+          >
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span class="hide-sm">Sample Data</span>
+          </button>
+
+          <label
+            class="btn btn-ghost btn-sm file-btn"
+            title="Import students.json file"
+          >
+            <i class="fa-solid fa-file-import"></i>
+            <span class="hide-sm">Import JSON</span>
+            <input type="file" id="import-json" accept=".json,application/json" hidden />
+          </label>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            id="btn-export-json"
+            title="Download records as students.json"
+          >
+            <i class="fa-solid fa-file-export"></i>
+            <span class="hide-sm">Export JSON</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Toggle dark mode"
+            title="Toggle Light / Dark Theme"
+          >
+            <i class="fa-solid fa-moon" id="theme-icon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Intro Banner -->
+      <section class="hero-strip">
+        <div>
+          <span class="pill-tag">
+            <span class="pulse-dot"></span> Project 01 • OOPs &amp; JSON Storage
+          </span>
+          <h1>Student Academic Dashboard</h1>
+          <p>
+            Register students, enter subject marks, automatically compute 10-point GPA,
+            letter grades, and distinction badges. Compatible with
+            <code>students.json</code> from the Python CLI version.
+          </p>
+        </div>
+        <div class="topper-card" id="topper-card">
+          <div class="topper-label">
+            <i class="fa-solid fa-trophy"></i> Class Topper
+          </div>
+          <div class="topper-name" id="topper-name">—</div>
+          <div class="topper-meta" id="topper-meta">No graded records yet</div>
+        </div>
+      </section>
+
+      <!-- KPI Stats Grid -->
+      <section class="stats-grid" aria-label="Class summary metrics">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon indigo"><i class="fa-solid fa-chart-line"></i></div>
+          <div>
+            <div class="stat-value" id="stat-avg">0.0%</div>
+            <div class="stat-label">Class Average</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon violet"><i class="fa-solid fa-star"></i></div>
+          <div>
+            <div class="stat-value" id="stat-gpa">0.00</div>
+            <div class="stat-label">Average GPA / 10</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon emerald"><i class="fa-solid fa-award"></i></div>
+          <div>
+            <div class="stat-value" id="stat-distinction">0</div>
+            <div class="stat-label">Distinction Students</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace -->
+      <section class="workspace-grid">
+        <!-- Left: Add / Edit Student Form -->
+        <aside class="card form-card">
+          <div class="card-header">
+            <h2 id="form-title">
+              <i class="fa-solid fa-user-plus accent"></i> Register Student
+            </h2>
+            <button
+              type="button"
+              class="btn btn-text btn-xs hidden"
+              id="btn-cancel-edit"
+            >
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="student-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="input-id">Student ID</label>
+                <input
+                  type="text"
+                  id="input-id"
+                  placeholder="e.g. CS101"
+                  maxlength="16"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="input-dept">Department</label>
+                <input
+                  type="text"
+                  id="input-dept"
+                  placeholder="e.g. MCA"
+                  maxlength="30"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="input-name">Full Name</label>
+              <input
+                type="text"
+                id="input-name"
+                placeholder="e.g. Hariharasudhan P"
+                maxlength="60"
+                required
+              />
+            </div>
+
+            <div class="subjects-header">
+              <label>Subjects &amp; Marks (0–100)</label>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-add-subject">
+                <i class="fa-solid fa-plus"></i> Add Subject
+              </button>
+            </div>
+
+            <div class="subjects-list" id="subjects-list"></div>
+
+            <!-- Live Preview -->
+            <div class="live-preview" id="live-preview">
+              <div class="preview-item">
+                <span>Average</span>
+                <strong id="prev-avg">0.00%</strong>
+              </div>
+              <div class="preview-item">
+                <span>GPA</span>
+                <strong id="prev-gpa">0.00</strong>
+              </div>
+              <div class="preview-item">
+                <span>Grade</span>
+                <strong id="prev-grade">—</strong>
+              </div>
+              <div class="preview-badge" id="prev-badge">Enter marks to preview</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-submit">
+              <i class="fa-solid fa-floppy-disk"></i> Save Student Record
+            </button>
+          </form>
+        </aside>
+
+        <!-- Right: Records Table & Distribution -->
+        <div class="right-column">
+          <div class="card records-card">
+            <div class="card-header wrap">
+              <h2>
+                <i class="fa-solid fa-table-list accent"></i> Student Records
+                <span class="count-pill" id="filtered-count">0</span>
+              </h2>
+              <button
+                type="button"
+                class="btn btn-danger-ghost btn-xs"
+                id="btn-clear-all"
+                title="Remove all student records"
+              >
+                <i class="fa-regular fa-trash-can"></i> Clear All
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="search"
+                  id="search-input"
+                  placeholder="Search by ID, name, or department..."
+                />
+              </div>
+
+              <select id="filter-badge" aria-label="Filter by status">
+                <option value="ALL">All Statuses</option>
+                <option value="First Class with Distinction">Distinction</option>
+                <option value="First Class">First Class</option>
+                <option value="Second Class">Second Class</option>
+                <option value="Pass">Pass</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+              </select>
+
+              <select id="sort-by" aria-label="Sort records">
+                <option value="id-asc">Sort: ID (A–Z)</option>
+                <option value="gpa-desc">Sort: Highest GPA</option>
+                <option value="gpa-asc">Sort: Lowest GPA</option>
+                <option value="name-asc">Sort: Name (A–Z)</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="records-table" id="records-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Avg %</th>
+                    <th>GPA</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state hidden" id="empty-state">
+              <i class="fa-regular fa-folder-open"></i>
+              <h3>No matching records</h3>
+              <p>Add a new student on the left or load sample records to explore.</p>
+            </div>
+          </div>
+
+          <!-- Grade Distribution Card -->
+          <div class="card dist-card">
+            <div class="card-header">
+              <h2>
+                <i class="fa-solid fa-chart-column accent"></i> Grade Distribution
+              </h2>
+              <span class="pass-fail-pill" id="pass-fail-summary">Pass: 0 • Fail: 0</span>
+            </div>
+            <div class="dist-bars" id="dist-bars"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          Built by <strong>Hariharasudhan</strong> • Data saved locally in browser
+          (<code>localStorage</code>) &amp; JSON compatible with <code>main.py</code>
+        </div>
+        <div class="footer-links">
+          <a href="main.py" download>
+            <i class="fa-brands fa-python"></i> Download CLI (main.py)
+          </a>
+          <a
+            href="https://github.com/Hariharasudhan-003"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="fa-brands fa-github"></i> GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Student Marksheet Modal -->
+    <div class="modal hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-backdrop" data-close-modal="detail-modal"></div>
+      <div class="modal-panel">
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal="detail-modal"
+          aria-label="Close marksheet"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="marksheet" id="marksheet-body"></div>
+
+        <div class="modal-actions no-print">
+          <button type="button" class="btn btn-ghost" data-close-modal="detail-modal">
+            Close
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-print-marksheet">
+            <i class="fa-solid fa-print"></i> Print Marksheet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal hidden" id="confirm-modal" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
+      <div class="modal-panel modal-sm">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <p id="confirm-message">Are you sure?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="confirm-modal">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-danger" id="btn-confirm-yes">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
